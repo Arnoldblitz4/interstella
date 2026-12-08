@@ -1,0 +1,76 @@
+name: INTERSTELLAR Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify project archive is present
+        run: |
+          test -f INTERSTELLAR-MISSION-04-SPATIAL-LEVEL-PASS-01.zip || {
+            echo "::error::Upload INTERSTELLAR-MISSION-04-SPATIAL-LEVEL-PASS-01.zip to the repository root first."
+            exit 1
+          }
+
+      - name: Extract INTERSTELLAR project
+        run: unzip -q INTERSTELLAR-MISSION-04-SPATIAL-LEVEL-PASS-01.zip -d source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run server tests
+        working-directory: source/interstella-main
+        run: npm test
+        env:
+          CI: true
+
+      - name: Run native C++ tests
+        working-directory: source/interstella-main
+        run: |
+          set -e
+          for test in galaxy_core mission_one solara_world pilot_abilities mission_one_ftue mission_two; do
+            c++ -std=c++17 -Wall -Wextra -Werror -pedantic "android/app/src/main/cpp/${test}_test.cpp" -o "/tmp/${test}_test"
+            "/tmp/${test}_test"
+          done
+
+      - name: Validate 3D character assets
+        working-directory: source/interstella-main
+        run: python3 scripts/validate-assets.py
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+
+      - name: Generate Gradle wrapper
+        working-directory: source/interstella-main/android
+        run: gradle wrapper --gradle-version 8.9
+
+      - name: Build debug APK
+        working-directory: source/interstella-main/android
+        run: ./gradlew --no-daemon assembleDebug -PinterstellaServerUrl=wss://example.invalid
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: INTERSTELLAR-debug-APK
+          path: source/interstella-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
