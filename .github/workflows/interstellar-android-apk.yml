@@ -1,6 +1,9 @@
 name: INTERSTELLAR Android APK
 
 on:
+  push:
+    paths:
+      - 'INTERSTELLAR-MISSION-04-SPATIAL-LEVEL-PASS-01.zip'
   workflow_dispatch:
 
 permissions:
