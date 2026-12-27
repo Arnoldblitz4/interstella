@@ -16,3 +16,5 @@
 .platform-shell .action-pad .dash-pad{width:62px;height:62px;padding:0;background:#075a68dd;border-color:#53f4e8}
 .platform-shell .upgrade-list{margin:0 auto 18px}
 @media(max-width:520px){.platform-shell .hud-top{left:12px;right:12px}.platform-shell .health-wrap{left:12px;right:12px}.platform-shell .hud-bottom{left:12px;right:12px}.platform-shell #touch-controls{left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));gap:6px}.platform-shell .move-pad{gap:5px}.platform-shell .move-pad button{width:48px;height:52px}.platform-shell .action-pad{gap:5px}.platform-shell .action-pad #jump-touch{width:45px;height:45px}.platform-shell .action-pad .fire-pad{width:65px;height:65px}.platform-shell .action-pad .dash-pad{width:52px;height:52px}}
+
+.platform-shell .upgrade-list input[type=range],.platform-shell .upgrade-list select{grid-column:1/-1;width:100%;accent-color:#00d9f5;background:#0a1b2b;color:#e8f8ff;border:1px solid #24556b;padding:10px;border-radius:6px}.platform-shell .upgrade-list input[type=range]{padding:0}
