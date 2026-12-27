@@ -40,9 +40,9 @@ jobs:
               if "mavenCentral()" not in source:
                   continue
               if path.name.endswith(".kts"):
-                  declaration = f'maven {{ url = uri("{mirror}") }}\\n'
+                  declaration = f'maven {{ url = uri("{mirror}") }}\n'
               else:
-                  declaration = f"maven {{ url '{mirror}' }}\\n"
+                  declaration = f"maven {{ url '{mirror}' }}\n"
               path.write_text(source.replace("mavenCentral()", declaration + "mavenCentral()"))
           PY
       - name: Sync web game
