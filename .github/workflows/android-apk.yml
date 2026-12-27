@@ -1,0 +1,56 @@
+name: INTERSTELLA Android Debug APK
+on:
+  push:
+    branches: [main, android-2d]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build 2D game
+        run: npm run build
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Route Maven Central through Google mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          for path in Path("android").rglob("*"):
+              if path.suffix not in {".gradle", ".kts"} or not path.is_file():
+                  continue
+              source = path.read_text()
+              if "mavenCentral()" not in source:
+                  continue
+              if path.name.endswith(".kts"):
+                  declaration = f'maven {{ url = uri("{mirror}") }}\n'
+              else:
+                  declaration = f"maven {{ url '{mirror}' }}\n"
+              path.write_text(source.replace("mavenCentral()", declaration + "mavenCentral()"))
+          PY
+      - name: Sync web game
+        run: npx cap sync android
+      - name: Assemble debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: INTERSTELLA-2D-debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
