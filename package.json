@@ -7,14 +7,19 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "server": "node server/server.js"
+    "server": "node server/server.js",
+    "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {
     "ws": "^8.18.3",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
   },
   "devDependencies": {
+    "@types/three": "^0.180.0",
     "typescript": "^5.8.3",
-    "vite": "^7.1.2"
+    "vite": "^7.1.2",
+    "@capacitor/cli": "^7.4.3"
   }
 }
