@@ -1,17 +1,14 @@
-# Interstella
+# INTERSTELLA — 2D Deep Space Initiative
 
-A mobile-first TypeScript space shooter built with Vite.
+A mobile-first 2D space-combat campaign by Kimuli Technologies.
 
-## Run
+## Run locally
 - npm install
 - npm run dev
 - npm run build
 
+## Android Debug APK
+The INTERSTELLA Android Debug APK workflow builds the game, creates the Capacitor Android project, runs assembleDebug, and uploads the artifact named INTERSTELLA-2D-debug-APK.
+
 ## Gameplay
-Persistent hangar, five campaign missions, three ships, three weapons, upgrades, credits, mini/final bosses, enemy projectiles, particles, and Web Audio effects.
-
-## Mobile architecture
-The game core is TypeScript + Canvas. `src/billing.ts` provides a boundary for a future Google Play Billing / Apple StoreKit implementation. The current build does not process real-money payments.
-
-## Progression
-Progress is stored locally in localStorage. Credits are earned through gameplay and spent in the hangar. Ships and upgrades persist between missions.
+Canvas-rendered 2D combat, animated starfield, player ship, enemy classes, projectile patterns, elite waves and a sector commander. Five-operation campaign, keyboard and touch controls, dash, hull health, score, credits, hangar upgrades and persistent local pilot data. This build does not process real-money payments or use online accounts.
