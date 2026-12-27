@@ -28,6 +28,23 @@ jobs:
         run: npm run build
       - name: Generate Android project
         run: npx cap add android
+      - name: Route Maven Central through Google mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+          for path in Path("android").rglob("*"):
+              if path.suffix not in {".gradle", ".kts"} or not path.is_file():
+                  continue
+              source = path.read_text()
+              if "mavenCentral()" not in source:
+                  continue
+              if path.name.endswith(".kts"):
+                  declaration = f'maven {{ url = uri("{mirror}") }}\\n'
+              else:
+                  declaration = f"maven {{ url '{mirror}' }}\\n"
+              path.write_text(source.replace("mavenCentral()", declaration + "mavenCentral()"))
+          PY
       - name: Sync web game
         run: npx cap sync android
       - name: Assemble debug APK
