@@ -89,7 +89,7 @@ function addStars(){
     }
     const geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
-    scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color,size,sizeAttenuation:true,transparent:true,opacity:.9}));
+    scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color,size,sizeAttenuation:true,transparent:true,opacity:.9})));
   };
   makeStarLayer(2600,0xd9edff,1.15,900,1500);
   makeStarLayer(850,0x65cfff,1.8,760,1350);
