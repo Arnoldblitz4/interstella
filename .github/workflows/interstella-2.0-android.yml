@@ -1,0 +1,76 @@
+name: INTERSTELLA 2.0 Android APK
+
+on:
+  push:
+    paths:
+      - 'interstella-2.0-source.tar.gz'
+      - '.github/workflows/interstella-2.0-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract INTERSTELLA 2.0 source
+        run: |
+          test -f interstella-2.0-source.tar.gz
+          mkdir -p "$RUNNER_TEMP/interstella"
+          tar -xzf interstella-2.0-source.tar.gz -C "$RUNNER_TEMP/interstella"
+
+      - name: Install dependencies
+        working-directory: ${{ runner.temp }}/interstella/interstella-main
+        run: npm install --no-audit --no-fund
+
+      - name: Build web application
+        working-directory: ${{ runner.temp }}/interstella/interstella-main
+        run: npm run build
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Generate Android project
+        working-directory: ${{ runner.temp }}/interstella/interstella-main
+        run: |
+          npx cap add android
+          npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          s = s.replace('<activity ', '<activity android:screenOrientation="sensorLandscape" ', 1)
+          p.write_text(s)
+          PY
+
+      - name: Build debug APK
+        working-directory: ${{ runner.temp }}/interstella/interstella-main/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload INTERSTELLA 2.0 debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: INTERSTELLA-2.0-debug-APK
+          path: ${{ runner.temp }}/interstella/interstella-main/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
