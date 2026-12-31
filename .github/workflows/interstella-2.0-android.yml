@@ -1,9 +1,9 @@
-name: INTERSTELLA 2.0 Android APK
+name: INTERSTELLA 3.0 Android APK
 
 on:
   push:
     paths:
-      - 'interstella-2.0-source.tar.gz'
+      - 'interstella-3.0-source.tar.gz'
       - '.github/workflows/interstella-2.0-android.yml'
   workflow_dispatch:
 
@@ -22,11 +22,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Extract INTERSTELLA 2.0 source
+      - name: Extract INTERSTELLA 3.0 source
         run: |
-          test -f interstella-2.0-source.tar.gz
+          test -f interstella-3.0-source.tar.gz
           mkdir -p "$RUNNER_TEMP/interstella"
-          tar -xzf interstella-2.0-source.tar.gz -C "$RUNNER_TEMP/interstella"
+          tar -xzf interstella-3.0-source.tar.gz -C "$RUNNER_TEMP/interstella"
 
       - name: Install dependencies
         working-directory: ${{ runner.temp }}/interstella/interstella-main
@@ -69,10 +69,10 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Upload INTERSTELLA 2.0 debug APK
+      - name: Upload INTERSTELLA 3.0 debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: INTERSTELLA-2.0-debug-APK
+          name: INTERSTELLA-3.0-debug-APK
           path: ${{ runner.temp }}/interstella/interstella-main/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
